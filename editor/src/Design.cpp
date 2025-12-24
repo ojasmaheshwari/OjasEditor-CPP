@@ -90,43 +90,9 @@ d_MainFrame::d_MainFrame( wxWindow* parent, wxWindowID id, const wxString& title
 
 	bSizer2->Add( bSizer3, 0, wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL, 5 );
 
-	d_MainStyledEditor = new wxStyledTextCtrl( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, 0, wxEmptyString );
-	d_MainStyledEditor->SetUseTabs( true );
-	d_MainStyledEditor->SetTabWidth( 4 );
-	d_MainStyledEditor->SetIndent( 4 );
-	d_MainStyledEditor->SetTabIndents( true );
-	d_MainStyledEditor->SetBackSpaceUnIndents( true );
-	d_MainStyledEditor->SetViewEOL( false );
-	d_MainStyledEditor->SetViewWhiteSpace( false );
-	d_MainStyledEditor->SetMarginWidth( 2, 0 );
-	d_MainStyledEditor->SetIndentationGuides( true );
-	d_MainStyledEditor->SetReadOnly( false );
-	d_MainStyledEditor->SetMarginType( 1, wxSTC_MARGIN_SYMBOL );
-	d_MainStyledEditor->SetMarginMask( 1, wxSTC_MASK_FOLDERS );
-	d_MainStyledEditor->SetMarginWidth( 1, 16);
-	d_MainStyledEditor->SetMarginSensitive( 1, true );
-	d_MainStyledEditor->SetProperty( wxT("fold"), wxT("1") );
-	d_MainStyledEditor->SetFoldFlags( wxSTC_FOLDFLAG_LINEBEFORE_CONTRACTED | wxSTC_FOLDFLAG_LINEAFTER_CONTRACTED );
-	d_MainStyledEditor->SetMarginType( 0, wxSTC_MARGIN_NUMBER );
-	d_MainStyledEditor->SetMarginWidth( 0, d_MainStyledEditor->TextWidth( wxSTC_STYLE_LINENUMBER, wxT("_99999") ) );
-	d_MainStyledEditor->MarkerDefine( wxSTC_MARKNUM_FOLDER, wxSTC_MARK_BOXPLUS );
-	d_MainStyledEditor->MarkerSetBackground( wxSTC_MARKNUM_FOLDER, wxColour( wxT("BLACK") ) );
-	d_MainStyledEditor->MarkerSetForeground( wxSTC_MARKNUM_FOLDER, wxColour( wxT("WHITE") ) );
-	d_MainStyledEditor->MarkerDefine( wxSTC_MARKNUM_FOLDEROPEN, wxSTC_MARK_BOXMINUS );
-	d_MainStyledEditor->MarkerSetBackground( wxSTC_MARKNUM_FOLDEROPEN, wxColour( wxT("BLACK") ) );
-	d_MainStyledEditor->MarkerSetForeground( wxSTC_MARKNUM_FOLDEROPEN, wxColour( wxT("WHITE") ) );
-	d_MainStyledEditor->MarkerDefine( wxSTC_MARKNUM_FOLDERSUB, wxSTC_MARK_EMPTY );
-	d_MainStyledEditor->MarkerDefine( wxSTC_MARKNUM_FOLDEREND, wxSTC_MARK_BOXPLUS );
-	d_MainStyledEditor->MarkerSetBackground( wxSTC_MARKNUM_FOLDEREND, wxColour( wxT("BLACK") ) );
-	d_MainStyledEditor->MarkerSetForeground( wxSTC_MARKNUM_FOLDEREND, wxColour( wxT("WHITE") ) );
-	d_MainStyledEditor->MarkerDefine( wxSTC_MARKNUM_FOLDEROPENMID, wxSTC_MARK_BOXMINUS );
-	d_MainStyledEditor->MarkerSetBackground( wxSTC_MARKNUM_FOLDEROPENMID, wxColour( wxT("BLACK") ) );
-	d_MainStyledEditor->MarkerSetForeground( wxSTC_MARKNUM_FOLDEROPENMID, wxColour( wxT("WHITE") ) );
-	d_MainStyledEditor->MarkerDefine( wxSTC_MARKNUM_FOLDERMIDTAIL, wxSTC_MARK_EMPTY );
-	d_MainStyledEditor->MarkerDefine( wxSTC_MARKNUM_FOLDERTAIL, wxSTC_MARK_EMPTY );
-	d_MainStyledEditor->SetSelBackground( true, wxSystemSettings::GetColour( wxSYS_COLOUR_HIGHLIGHT ) );
-	d_MainStyledEditor->SetSelForeground( true, wxSystemSettings::GetColour( wxSYS_COLOUR_HIGHLIGHTTEXT ) );
-	bSizer2->Add( d_MainStyledEditor, 1, wxEXPAND | wxALL, 5 );
+	d_Notebook = new wxAuiNotebook( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxAUI_NB_DEFAULT_STYLE );
+
+	bSizer2->Add( d_Notebook, 1, wxEXPAND | wxALL, 5 );
 
 
 	this->SetSizer( bSizer2 );

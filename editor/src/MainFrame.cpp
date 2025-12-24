@@ -4,64 +4,31 @@
 #include <wx/textfile.h>
 #include <fstream>
 
+#include "EditorPage.h"
+
 MainFrame::MainFrame()
     : d_MainFrame(nullptr, wxID_ANY, "Ojas Editor")
 {
-    ConfigureEditor();
+    ConfigureNotebook();
 }
 
-void MainFrame::ConfigureEditor() {
-    d_MainStyledEditor->SetLexer(wxSTC_LEX_CPP);
-
-    d_MainStyledEditor->SetKeyWords(0,
-    "int float double char void bool "
-    "if else for while do switch case break "
-    "class struct public private protected "
-    "return const static virtual override"
-    );
-
-    font = wxFont(10, wxFONTFAMILY_MODERN, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL);
-    d_MainStyledEditor->StyleSetFont(wxSTC_STYLE_DEFAULT, font);
-
-    d_MainStyledEditor->StyleClearAll();
-
-    d_MainStyledEditor->StyleSetForeground(wxSTC_C_COMMENT, wxColour(0, 128, 0));
-    d_MainStyledEditor->StyleSetForeground(wxSTC_C_COMMENTLINE, wxColour(0, 128, 0));
-    d_MainStyledEditor->StyleSetForeground(wxSTC_C_COMMENTDOC, wxColour(0, 128, 0));
-
-    d_MainStyledEditor->StyleSetForeground(wxSTC_C_NUMBER, wxColour(0, 0, 255));
-    d_MainStyledEditor->StyleSetForeground(wxSTC_C_STRING, wxColour(163, 21, 21));
-    d_MainStyledEditor->StyleSetForeground(wxSTC_C_CHARACTER, wxColour(163, 21, 21));
-
-    d_MainStyledEditor->StyleSetForeground(wxSTC_C_WORD, wxColour(0, 0, 255));
-    d_MainStyledEditor->StyleSetBold(wxSTC_C_WORD, true);
-
-    d_MainStyledEditor->StyleSetForeground(wxSTC_C_PREPROCESSOR, wxColour(128, 0, 128));
-    d_MainStyledEditor->StyleSetForeground(wxSTC_C_OPERATOR, wxColour(0, 0, 0));
-    d_MainStyledEditor->StyleSetForeground(wxSTC_C_IDENTIFIER, wxColour(0, 0, 0));
-
-    d_MainStyledEditor->SetTabWidth(4);
-    d_MainStyledEditor->SetUseTabs(false);
-
-    d_MainStyledEditor->SetMarginType(0, wxSTC_MARGIN_NUMBER);
-    d_MainStyledEditor->SetMarginWidth(0, 40);
-
-    d_MainStyledEditor->SetWrapMode(wxSTC_WRAP_NONE);
-
-    d_MainStyledEditor->SetCaretLineVisible(true);
-    d_MainStyledEditor->SetCaretLineBackground(wxColour(240, 240, 240));
+void MainFrame::ConfigureNotebook() {
+    EditorPage *page = new EditorPage(this);
+    d_Notebook->AddPage(page, "Untitled", true);
 }
 
 void MainFrame::SetLanguageFeatures() {
+    auto editor = dynamic_cast<EditorPage*>(d_Notebook->GetCurrentPage());
+
     // Extract language extension
-    Extension extension = currentFile->GetExtension();
+    Extension extension = editor->GetFile()->GetExtension();
 
     switch (extension)
     {
     case Extension::cpp: 
         LOG("Setting CPP as the language");
-        d_MainStyledEditor->SetLexer(wxSTC_LEX_CPP);
-        d_MainStyledEditor->SetKeyWords(0,
+        editor->SetLexer(wxSTC_LEX_CPP);
+        editor->SetKeyWords(0,
             "int float double char void bool "
             "if else for while do switch case break "
             "class struct public private protected "
@@ -71,8 +38,8 @@ void MainFrame::SetLanguageFeatures() {
 
     case Extension::java:
         LOG("Setting Java as the language");
-        d_MainStyledEditor->SetLexer(wxSTC_LEX_CPP);    // There isn't a separate builtin lexer for java
-        d_MainStyledEditor->SetKeyWords(0,
+        editor->SetLexer(wxSTC_LEX_CPP);    // There isn't a separate builtin lexer for java
+        editor->SetKeyWords(0,
             "abstract assert boolean break byte case catch char class const "
             "continue default do double else enum extends final finally float "
             "for goto if implements import instanceof int interface long native "
@@ -84,12 +51,13 @@ void MainFrame::SetLanguageFeatures() {
     
     case Extension::python:
         LOG("Setting Python as the language");
-        d_MainStyledEditor->SetLexer(wxSTC_LEX_PYTHON);
-        d_MainStyledEditor->SetKeyWords(0,
+        editor->SetLexer(wxSTC_LEX_PYTHON);
+        editor->SetKeyWords(0,
             "False None True and as assert break class continue def del elif else "
             "except finally for from global if import in is lambda nonlocal not "
             "or pass raise return try while with yield"
         );
+        break;
 
     default:
         LOG("Unknown file extension");
@@ -97,7 +65,7 @@ void MainFrame::SetLanguageFeatures() {
     }
 }
 
-void MainFrame::LoadFileIntoEditor(wxString &path) {
+void MainFrame::LoadFileIntoEditor(const wxString &path) {
     const int BUFFER_SIZE = 64 * 1024;   // 64 KB
 
     std::ifstream file(path, std::ios::binary);
@@ -125,17 +93,11 @@ void MainFrame::LoadFileIntoEditor(wxString &path) {
 }
 
 void MainFrame::InsertIntoEditor(const char* text, std::size_t len) {
-    d_MainStyledEditor->AddTextRaw(text, len);
-}
-
-void MainFrame::RefreshEditorSettings() {
-    d_MainStyledEditor->StyleSetFont(wxSTC_STYLE_DEFAULT, font);
+    auto editor = dynamic_cast<EditorPage*>(d_Notebook->GetCurrentPage());
+    editor->AddTextRaw(text, len);
 }
 
 MainFrame::~MainFrame() {
-    if (currentFileHandle.is_open()) {
-        currentFileHandle.close();
-    }
 }
 
 // Event Listener Definitions
@@ -170,17 +132,19 @@ void MainFrame::OnOpen(wxCommandEvent &event) {
 
     auto path = openFileDialog.GetPath();
 
-    currentFile = new EditorFile(static_cast<std::string>(path.mb_str()));
-
     d_StatusBar->SetStatusText(path);
 
     // Clear current text in the editor first
-    d_MainStyledEditor->ClearAll();
+    EditorPage *page = new EditorPage(this, new EditorFile(static_cast<std::string>(path.mb_str())));
+    assert(page->GetFile());
+    d_Notebook->AddPage(page, page->GetFile()->GetFilePath(), true);
 
-    LoadFileIntoEditor(path);
+    LoadFileIntoEditor(page->GetFile()->GetFilePath());
 }
 
 void MainFrame::OnSaveAs(wxCommandEvent &event) {
+    auto currentPage = dynamic_cast<EditorPage*>(d_Notebook->GetCurrentPage());
+
     wxFileDialog saveFileDialog(
         this,
         "Save file",
@@ -193,42 +157,46 @@ void MainFrame::OnSaveAs(wxCommandEvent &event) {
     if (saveFileDialog.ShowModal() == wxID_OK) {
         wxString path = saveFileDialog.GetPath();
 
-        currentFile = new EditorFile(static_cast<std::string>(path.mb_str()));
-        std::string content = static_cast<std::string>(d_MainStyledEditor->GetText().mb_str());
-        currentFile->Write(content);
+        currentPage->SetFile(new EditorFile(static_cast<std::string>(path.mb_str())));
+        std::string content = static_cast<std::string>(currentPage->GetText().mb_str());
+        currentPage->GetFile()->Write(content);
 
-        std::string message = "Saved " + currentFile->GetFilePath();
+        std::string message = "Saved " + currentPage->GetFile()->GetFilePath();
         wxString str = wxString::FromUTF8(message.c_str());
         d_StatusBar->SetStatusText(str);
     }
 }
 
 void MainFrame::OnSave(wxCommandEvent &event) {
-    if (currentFile == nullptr) {
+    auto currentPage = dynamic_cast<EditorPage*>(d_Notebook->GetCurrentPage());
+
+    if (currentPage->GetFile() == nullptr) {
         // New file, forward to OnSaveAs
         OnSaveAs(event);
         return;
     }
 
-    std::string content = static_cast<std::string>(d_MainStyledEditor->GetText().mb_str());
+    std::string content = static_cast<std::string>(currentPage->GetText().mb_str());
 
-    currentFile->Write(content);
+    currentPage->GetFile()->Write(content);
 
-    std::string message = "Saved " + currentFile->GetFilePath();
+    std::string message = "Saved " + currentPage->GetFile()->GetFilePath();
     wxString str = wxString::FromUTF8(message.c_str());
     d_StatusBar->SetStatusText(str);
 }
 
 void MainFrame::OnZoomIn(wxCommandEvent &event) {
+    auto editor = dynamic_cast<wxStyledTextCtrl*>(d_Notebook->GetCurrentPage());
     LOG("Zooming In");
 
-    d_MainStyledEditor->ZoomIn();
+    editor->ZoomIn();
 }
 
 void MainFrame::OnZoomOut(wxCommandEvent &event) {
+    auto editor = dynamic_cast<wxStyledTextCtrl*>(d_Notebook->GetCurrentPage());
     LOG("Zooming Out");
 
-    d_MainStyledEditor->ZoomOut();
+    editor->ZoomOut();
 }
 
 void MainFrame::OnNewFile(wxCommandEvent &event) {

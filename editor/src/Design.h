@@ -22,7 +22,7 @@
 #include <wx/statusbr.h>
 #include <wx/stattext.h>
 #include <wx/sizer.h>
-#include <wx/stc/stc.h>
+#include <wx/aui/auibook.h>
 #include <wx/frame.h>
 
 ///////////////////////////////////////////////////////////////////////////
@@ -42,7 +42,7 @@ class d_MainFrame : public wxFrame
 		wxStatusBar* d_StatusBar;
 		wxStaticText* m_staticText1;
 		wxStaticText* m_staticText2;
-		wxStyledTextCtrl* d_MainStyledEditor;
+		wxAuiNotebook* d_Notebook;
 
 		// Virtual event handlers, override them in your derived class
 		virtual void OnNewFile( wxCommandEvent& event ) { event.Skip(); }

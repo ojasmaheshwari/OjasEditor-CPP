@@ -4,21 +4,19 @@
 #include "EditorFile.h"
 #include <fstream>
 
-class MainFrame : public d_MainFrame {
-private:
-    EditorFile *currentFile = nullptr;
-    std::ofstream currentFileHandle;
-    wxFont font;
+#include <wx/aui/aui.h>
+#include <wx/stc/stc.h>
 
+class MainFrame : public d_MainFrame {
 public:
     MainFrame();
     ~MainFrame();
 
-    void ConfigureEditor();
+    void ConfigureNotebook();
     void SetLanguageFeatures();
     void RefreshEditorSettings();
 
-    void LoadFileIntoEditor(wxString &path);
+    void LoadFileIntoEditor(const wxString &path);
     void InsertIntoEditor(const char* text, std::size_t len);
 
     void OnExit(wxCommandEvent &event) override;
