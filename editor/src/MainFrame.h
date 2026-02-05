@@ -1,6 +1,8 @@
 #pragma once
 
 #include "Design.h"
+#include "EditorFile.h"
+#include <fstream>
 
 #include <wx/aui/aui.h>
 #include <wx/stc/stc.h>

@@ -2,6 +2,7 @@
 
 #include <string>
 #include <filesystem>
+#include <fstream>
 
 enum class Extension {
     cpp = 0, java, python, unknown
