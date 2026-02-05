@@ -20,7 +20,6 @@ void MainFrame::ConfigureNotebook() {
 void MainFrame::SetLanguageFeatures() {
     auto editor = dynamic_cast<EditorPage*>(d_Notebook->GetCurrentPage());
 
-    // Extract language extension
     Extension extension = editor->GetFile()->GetExtension();
 
     switch (extension)
@@ -160,6 +159,9 @@ void MainFrame::OnSaveAs(wxCommandEvent &event) {
         currentPage->SetFile(new EditorFile(static_cast<std::string>(path.mb_str())));
         std::string content = static_cast<std::string>(currentPage->GetText().mb_str());
         currentPage->GetFile()->Write(content);
+				d_Notebook->SetPageText(d_Notebook->GetPageIndex(currentPage), path);
+
+				SetLanguageFeatures();
 
         std::string message = "Saved " + currentPage->GetFile()->GetFilePath();
         wxString str = wxString::FromUTF8(message.c_str());
