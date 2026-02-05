@@ -20,7 +20,6 @@ void MainFrame::ConfigureNotebook() {
 void MainFrame::SetLanguageFeatures() {
     auto editor = dynamic_cast<EditorPage*>(d_Notebook->GetCurrentPage());
 
-    // Extract language extension
     Extension extension = editor->GetFile()->GetExtension();
 
     switch (extension)
